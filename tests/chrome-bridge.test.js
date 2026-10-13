@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { ChromeBridge } from '../lib/chrome-bridge.js';
+import { SourceBrowser } from '../lib/source-browser.js';
+import { validTask, localEndpoint } from '../chrome-extension/policy.js';
+import { runTask } from '../chrome-extension/runner.js';
+import { Scraper } from '../lib/scraper.js';
+
+const url='https://www.facebook.com/marketplace/item/12345',client='connector-test';
+function setup(t,options){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'kos-bridge-'));const b=new ChromeBridge(dir,options);t.after(()=>{b.cancel();fs.rmSync(dir,{recursive:true,force:true});});return b;}
+test('pairing persists locally, authenticates exactly and can be revoked',t=>{const b=setup(t),token=b.settings.token;assert.equal(b.authorized(token),true);assert.equal(b.authorized('wrong'),false);assert.equal(b.authorized(undefined),false);const second=new ChromeBridge(path.dirname(b.file));assert.equal(second.settings.token,token);assert.equal(fs.statSync(b.file).mode&0o777,0o600);b.rotate();assert.equal(b.authorized(token),false);});
+test('normal Chrome must be connected; a task has only one owner',async t=>{const b=setup(t);await assert.rejects(b.request('extract',url,'facebook'),/belum terhubung/);b.poll(client);const promise=b.request('extract',url,'facebook');const task=b.poll(client);assert.equal(b.poll('another-client'),null);assert.throws(()=>b.complete(task.id,'another-client',{}),/bukan milik/);b.complete(task.id,client,{result:{url,snapshot:{title:'Kos putra',text:'AC',images:['https://example.com/room.jpg']}}});assert.equal((await promise).snapshot.title,'Kos putra');});
+test('bridge strips unrelated fields and never accepts raw HTML',async t=>{const b=setup(t);b.poll(client);const p=b.request('extract',url,'facebook'),task=b.poll(client);b.complete(task.id,client,{result:{url,html:'secret account state',snapshot:{title:'Room',cookie:'private',password:'secret',text:'x'.repeat(12000),images:['file:///private','http://localhost/x','https://example.com/image.jpg']}}});const result=await p;assert.equal(result.html,'');assert.equal(result.snapshot.text.length,10000);assert.deepEqual(Object.keys(result.snapshot),['title','text','address','images']);assert.deepEqual(result.snapshot.images,['https://example.com/image.jpg']);});
+test('redirect to a different listing is rejected',async t=>{const b=setup(t);b.poll(client);const p=b.request('extract',url,'facebook'),task=b.poll(client);b.complete(task.id,client,{result:{url:url+'6',snapshot:{}}});await assert.rejects(p,/berpindah/);});
+test('discovery drops links to profiles, private networks and other sources',async t=>{const b=setup(t);b.poll(client);const p=b.request('discover','https://www.facebook.com/marketplace/jakarta/search/','facebook',2),task=b.poll(client);b.complete(task.id,client,{result:{urls:[url,url+'?tracking=x','http://127.0.0.1/', 'https://x.com/person/status/123','https://www.facebook.com/person']}});assert.deepEqual(await p,[url]);});
+test('busy controller does not claim another job; cancellation rejects promptly',async t=>{const b=setup(t);b.poll(client);const p=b.request('extract',url,'facebook');assert.equal(b.poll(client,true),null);b.cancel();await assert.rejects(p,/dihentikan/);assert.equal(b.jobs.size,0);});
+test('disconnection and timeout clear in-flight jobs',async t=>{const b=setup(t,{timeout:15});b.poll(client);let p=b.request('extract',url,'facebook');b.poll(client);b.disconnect(client);await assert.rejects(p,/diputuskan/);b.poll(client);p=b.request('extract',url,'facebook');await assert.rejects(p,/tidak merespons/);assert.equal(b.jobs.size,0);});
+test('controller rejects non-local engines and unexpected browser destinations',async()=>{assert.equal(localEndpoint('http://127.0.0.1:4317'),'http://127.0.0.1:4317');for(const value of ['https://example.com','http://127.0.0.1.evil/','http://user@127.0.0.1/','http://127.0.0.1/private'])assert.throws(()=>localEndpoint(value));for(const destination of ['https://facebook.com/messages/','https://facebook.com/settings/','https://x.com/home','https://google.com/mail'])assert.equal(validTask({type:'discover',source:'facebook',url:destination}),false);let called=false;await assert.rejects(runTask({type:'extract',source:'facebook',url:'https://evil.example/'},{tabs:{create(){called=true;}}}),/diizinkan/);assert.equal(called,false);});
+test('Chrome mode routes authenticated sources through connector, public Mamikos through existing engine',async t=>{const b=setup(t),calls=[];b.request=async(...args)=>{calls.push(['chrome',...args]);return[];};const fallback={discover:async(...args)=>{calls.push(['public',...args]);return[];}};const browser=new SourceBrowser(fallback,b);await browser.discover(url,'facebook',3);await browser.discover('https://mamikos.com/kost/a','mamikos',3);assert.deepEqual(calls.map(x=>x[0]),['chrome','public']);});
+test('OLX collection in Chrome mode never falls back to an unauthenticated HTTP request',async()=>{let reads=0;const browser={usesChrome:()=>true,extract:async()=>{reads++;return{html:'',snapshot:{title:'Kos putra Jakarta Selatan',text:'Rp2 juta / bulan. AC dan kamar mandi dalam.',images:['https://example.com/room.jpg']}};}};const s=new Scraper({},browser);const record=await s.collect('https://www.olx.co.id/item/kos-iid-123');assert.equal(reads,1);assert.equal(record.price,2000000);assert.equal(record.ac,true);});
+test('runner reads and closes only its newly created task tab',async()=>{
+  const calls=[],api={tabs:{create:async options=>{calls.push(['create',options]);return{id:42};},get:async id=>{assert.equal(id,42);return{status:'complete',url};},remove:async id=>calls.push(['remove',id])},scripting:{executeScript:async options=>{calls.push(['read',options.target.tabId]);return[{result:{url,snapshot:{title:'Kos putra'}}}];}}};
+  const result=await runTask({type:'extract',source:'facebook',url},api);
+  assert.equal(result.snapshot.title,'Kos putra');assert.deepEqual(calls,[['create',{url,active:false}],['read',42],['remove',42]]);
+});
+test('runner cancels and closes its tab without reading when disconnected',async()=>{
+  const closed=[],api={tabs:{create:async()=>({id:43}),remove:async id=>closed.push(id)},scripting:{executeScript:()=>assert.fail('A disconnected controller must not read the page')}};
+  await assert.rejects(runTask({type:'extract',source:'facebook',url},api,()=>false),/dihentikan/);assert.deepEqual(closed,[43]);
+});

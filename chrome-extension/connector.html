@@ -1,0 +1,8 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Penghubung Chrome · Kos Radar</title><link rel="stylesheet" href="connector.css"></head><body><main>
+<span class="brand">KOS RADAR / CHROME</span><h1>Login seperti biasa.<br>Radar yang merapikan.</h1><p>Gunakan akun di Chrome ini. Penghubung membuka tab pencarian dan listing, kemudian mengirim judul, deskripsi listing, alamat, dan URL foto ke mesin lokal.</p>
+<form id="connect"><label>Alamat mesin lokal<input id="endpoint" value="http://127.0.0.1:4317" required></label><label>Kode koneksi dari menu Sumber data<input id="token" type="password" autocomplete="off" required placeholder="Tempel kode koneksi"></label><button id="start">Hubungkan Chrome ini</button><button id="stop" type="button" disabled>Putuskan</button></form>
+<div id="status" role="status">Belum terhubung.</div>
+<h2>Cara memakai</h2><ol><li>Login ke Facebook, X, Threads, OLX, atau Maps di tab Chrome biasa.</li><li>Hubungkan di atas dan setujui akses sumber yang diminta.</li><li>Kembali ke dashboard dan klik <strong>Cari kos baru</strong>.</li></ol>
+<p class="note">Biarkan tab penghubung ini terbuka saat mencari. Ekstensi hanya memproses tab kerja yang dibuatnya, tidak membaca tab lain, cookie, kata sandi, atau pesan pribadi. Login/CAPTCHA akan menghentikan tugas untuk diselesaikan sendiri. Mamikos tetap menggunakan pengambilan publik lokal.</p>
+<h2>Aktivitas sesi ini</h2><ul id="events"></ul>
+</main><script type="module" src="connector.js"></script></body></html>

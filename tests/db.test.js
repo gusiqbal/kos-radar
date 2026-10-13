@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { createStore } from '../lib/db.js';
+import { DatabaseSync } from 'node:sqlite';
+import { canonicalURL } from '../lib/config.js';
+import { listingId } from '../lib/extract.js';
+test('refresh deduplicates URL and preserves favorites and notes across restart',()=>{const dir=mkdtempSync(path.join(tmpdir(),'kos-radar-test-'));let s=createStore(dir);try{const r={id:'one',url:'https://mamikos.com/room/one',images:['https://static.mamikos.com/a.jpg'],status:'matched',price:1900000,fetchedAt:new Date().toISOString()};assert.equal(s.upsert(r),true);s.patch('one',{favorite:true,note:'Tanyakan listrik'});assert.equal(s.upsert({...r,price:2000000}),false);s.close();s=createStore(dir);assert.equal(s.listings().length,1);assert.equal(s.listings()[0].price,2000000);assert.equal(s.listings()[0].favorite,true);assert.equal(s.listings()[0].note,'Tanyakan listrik');s.upsert({...r,images:[],status:'rejected'});assert.equal(s.listings().length,1);assert.equal(s.listings()[0].status,'rejected');assert.equal(s.listings()[0].favorite,true);}finally{s.close();rmSync(dir,{recursive:true,force:true});}});
+test('Maps tracking queries are dropped and old duplicate rows merge on startup',()=>{const dir=mkdtempSync(path.join(tmpdir(),'kos-radar-test-'));const place='https://www.google.com/maps/place/Kos+A/data=!4m7!3m6';try{assert.equal(canonicalURL(place+'?authuser=0&hl=id&g_ep=A&rclk=1'),place);let s=createStore(dir);s.close();const db=new DatabaseSync(path.join(dir,'kos-radar.sqlite'));const add=(id,q,fav,note,seen)=>db.prepare('INSERT INTO listings VALUES (?,?,?,?,?,?,?)').run(id,place+q,JSON.stringify({id,url:place+q,images:['https://lh3.googleusercontent.com/a.jpg']}),fav,note,seen,seen);add('old1','?g_ep=A',1,'Tanya listrik','2026-10-01');add('old2','?g_ep=B',0,'Dekat MRT','2026-10-02');db.close();s=createStore(dir);const rows=s.listings();assert.equal(rows.length,1);assert.equal(rows[0].url,place);assert.equal(rows[0].id,listingId(place));assert.equal(rows[0].favorite,true);assert.equal(rows[0].note,'Tanya listrik\nDekat MRT');assert.equal(rows[0].firstSeen,'2026-10-01');s.close();}finally{rmSync(dir,{recursive:true,force:true});}});

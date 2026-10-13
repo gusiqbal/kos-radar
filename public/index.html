@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#173f38"><meta name="description" content="Pencarian kos pribadi di Jakarta dan area perbatasannya. Foto, harga, dan lokasi dalam satu tempat.">
+  <title>Kos Radar — Tempat pulang berikutnya</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/components.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="Kos Radar beranda"><span class="brandmark">k<span>.</span></span><span>kos<span class="brand-light">radar</span><small>RUANG UNTUK MENETAP</small></span></a>
+    <div class="workspace-label"><span class="live-dot"></span> WORKSPACE PRIBADI <span class="local">LOKAL</span></div>
+    <nav aria-label="Navigasi utama">
+      <p class="nav-caption">PENCARIAN KOS</p>
+      <button class="nav-link active" data-view="matched" aria-current="page"><span data-icon="grid"></span>Jelajahi kos <span class="nav-count" id="matched-count">0</span></button>
+      <button class="nav-link" data-view="favorites"><span data-icon="heart"></span>Disimpan <span class="nav-count" id="favorite-count">0</span></button>
+      <button class="nav-link" data-view="review"><span data-icon="check"></span>Perlu dicek <span class="nav-count" id="review-count">0</span></button>
+      <p class="nav-caption second">PENGAMBILAN DATA</p>
+      <button class="nav-link" data-view="sources"><span data-icon="layers"></span>Sumber data <span class="tiny-count">6</span></button>
+      <button class="nav-link" data-view="runs"><span data-icon="history"></span>Riwayat pencarian</button>
+    </nav>
+    <div class="criteria-card"><span class="criteria-icon" data-icon="sliders"></span><p>Tanpa filter bawaan.</p><div>Semua listing disimpan apa adanya.<br>Harga, fasilitas, jenis, wilayah<br>dan sumber dipilih di filter.</div><span class="criteria-bottom"><span class="live-dot"></span> Filter hanya saat dipilih</span></div>
+    <div class="sidebar-bottom"><div class="avatar">B</div><div>Pencarian pribadi<small>Jakarta & sekitarnya</small></div><span data-icon="lock"></span></div>
+  </aside>
+  <main>
+    <header class="topbar"><span class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumb">Jelajahi kos</strong></span><div class="top-actions"><span class="local-status"><span class="live-dot"></span> Data di laptopmu</span><a href="/api/export" class="icon-button" title="Ekspor hasil sesuai kriteria ke JSON" aria-label="Ekspor JSON"><span data-icon="download"></span></a></div></header>
+    <div class="content">
+      <section class="page-heading"><div><div class="eyebrow">JAKARTA & AREA PERBATASAN</div><h1 id="page-title">Tempat pulang berikutnya<span>.</span></h1><p id="page-subtitle">Semua listing dari sumber yang kamu cari. Pakai filter untuk memilih.</p></div><button class="button primary" id="start-scan"><span data-icon="radar"></span>Cari kos baru</button></section>
+      <div id="listing-view">
+        <div class="stats-row"><div><span class="stat-icon" data-icon="home"></span><span><strong id="stat-matched">0</strong><small>Total listing</small></span></div><div><span class="stat-icon" data-icon="camera"></span><span><strong><span id="stat-photos">0</span><span class="stat-unit">%</span></strong><small>Hasil dengan foto</small></span></div><div><span class="stat-icon" data-icon="pin"></span><span><strong>7 <span class="stat-word">wilayah</span></strong><small>Jakarta & perbatasan</small></span></div><div class="stat-last"><span class="stat-icon" data-icon="refresh"></span><span><strong id="stat-last">Belum dicari</strong><small>Pencarian terakhir</small></span></div></div>
+        <section class="filter-panel" aria-label="Filter hasil"><div class="filter-top"><label class="search"><span data-icon="search"></span><input id="search" placeholder="Cari nama kos atau area…" aria-label="Cari nama kos atau area"><kbd>/</kbd></label><div class="select-wrap"><span data-icon="layers"></span><select id="source-filter" aria-label="Filter sumber"><option value="">Semua sumber</option></select></div><div class="select-wrap"><span data-icon="users"></span><select id="gender-filter" aria-label="Jenis kos"><option value="">Semua jenis</option><option value="putra">Putra</option><option value="campur">Campur</option><option value="putri">Putri</option></select></div><div class="select-wrap"><span data-icon="ac"></span><select id="facility-filter" aria-label="Fasilitas"><option value="">Semua fasilitas</option><option value="ac">AC</option><option value="bath">KM dalam</option><option value="ac bath">AC + KM dalam</option></select></div><button class="button subtle" id="budget-toggle" aria-expanded="false" aria-controls="budget-panel"><span data-icon="sliders"></span><span id="budget-label">Semua harga</span></button></div><div class="area-row" id="area-filters"></div><div class="budget-panel" id="budget-panel" hidden><label for="budget">Batas harga bulanan <strong id="budget-value">Semua harga</strong></label><input type="range" id="budget" min="500000" max="10000000" step="100000" value="10000000"><button class="text-button" id="reset-filters">Reset semua filter</button></div></section>
+        <div class="results-heading"><div><h2 id="results-title">Pilihan kos untukmu <span id="result-count">0</span></h2><p id="results-note">Harga dan fasilitas sesuai informasi di listing sumber.</p></div><label class="sort-label">Urutkan <select id="sort" aria-label="Urutkan hasil"><option value="recent">Terbaru ditemukan</option><option value="price-asc">Harga terendah</option><option value="price-desc">Harga tertinggi</option><option value="photos">Foto terbanyak</option></select></label></div>
+        <div id="cards" class="cards" aria-live="polite"></div>
+        <div class="empty" id="empty" hidden><div class="empty-art"><span data-icon="home"></span><i></i><b>＋</b></div><h2 id="empty-title">Kos berikutnya menunggumu.</h2><p id="empty-copy">Mulai pencarian dari berbagai sumber. Semua listing yang ditemukan tampil di sini, lalu pilih filter sesuai kebutuhanmu.</p><button class="button primary" id="empty-start"><span data-icon="radar"></span>Mulai pencarian pertama</button><button class="text-button" id="empty-import">Sudah punya link kos? Tambahkan di sini <span>↗</span></button></div>
+        <footer class="results-footer"><span data-icon="info"></span>Harga sewa bulanan dari sumber. Biaya listrik, deposit, dan ketersediaan kamar dapat dikonfirmasi ke pemilik.</footer>
+      </div>
+      <section id="sources-view" hidden></section>
+      <section id="runs-view" hidden></section>
+    </div>
+  </main>
+  <div id="progress" class="progress" hidden></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="scan-dialog" class="scan-dialog"><form id="scan-form"><div class="dialog-header"><div><div class="eyebrow">PENCARIAN BARU</div><h2>Biarkan radar bekerja.</h2></div><button type="button" class="icon-button" data-close="scan-dialog" aria-label="Tutup">×</button></div><p class="muted">Pilih sumber dan area. Hasil tersimpan otomatis di laptop ini.</p><div class="segmented"><button type="button" class="active" data-mode="search">Cari otomatis</button><button type="button" data-mode="urls">Dari link listing</button></div><div id="search-options"><label class="field-caption">SUMBER DATA</label><div class="source-checks" id="source-checks"></div><p class="field-help">Untuk sumber selain Mamikos, hubungkan ekstensi Chrome di menu Sumber data dan login di Chrome biasa terlebih dahulu. Akses yang dibatasi akan dicatat di riwayat.</p><label class="field-caption">WILAYAH PENCARIAN</label><div class="region-checks" id="region-checks"></div><label class="limit-label">Maksimal listing per sumber per wilayah<select id="scan-limit"><option value="3">3 · pencarian cepat</option><option value="6" selected>6 · standar</option><option value="12">12 · lebih luas</option><option value="20">20 · mendalam</option></select></label><p class="field-help">Pengambilan berurutan, dengan jeda antarhalaman. Pencarian luas bisa memerlukan beberapa menit.</p></div><div id="url-options" hidden><label class="field-caption" for="listing-urls">TAUTAN DETAIL LISTING</label><textarea id="listing-urls" rows="6" placeholder="https://mamikos.com/room/…&#10;https://www.facebook.com/marketplace/item/…&#10;Satu tautan per baris, maksimal 30"></textarea><p class="field-help">Mendukung detail Mamikos, OLX, Facebook Marketplace, tempat Google Maps, posting X dan Threads. Link pencarian dan profil tidak diterima.</p></div><div class="scan-rule"><span data-icon="check"></span>Wajib foto · Maks. Rp2,5 juta · AC · KM dalam · Putra / campur</div><div class="dialog-footer"><button type="button" class="button outline" data-close="scan-dialog">Batal</button><button class="button primary" type="submit" id="submit-scan"><span data-icon="radar"></span>Mulai pencarian</button></div></form></dialog>
+  <dialog id="detail-dialog" class="detail-dialog"><div id="detail-content"></div></dialog>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

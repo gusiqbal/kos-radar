@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Kos Radar — Chrome Connector",
+  "version": "1.0.0",
+  "description": "Membaca listing kos di tab Chrome biasa untuk mesin Kos Radar lokal.",
+  "permissions": ["scripting", "storage"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "optional_host_permissions": ["https://www.olx.co.id/*", "https://olx.co.id/*", "https://www.facebook.com/*", "https://m.facebook.com/*", "https://web.facebook.com/*", "https://facebook.com/*", "https://www.google.com/*", "https://maps.google.com/*", "https://google.com/*", "https://x.com/*", "https://www.x.com/*", "https://twitter.com/*", "https://www.twitter.com/*", "https://www.threads.com/*", "https://threads.com/*", "https://www.threads.net/*", "https://threads.net/*"],
+  "action": { "default_title": "Buka penghubung Kos Radar" },
+  "background": { "service_worker": "background.js" }
+}
