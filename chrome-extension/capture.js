@@ -10,7 +10,11 @@ export function capturePage(source, type) {
     const post=location.pathname.match(/\/status\/(\d+)/)?.[1];
     scope=[...document.querySelectorAll('article[data-testid="tweet"]')].find(a=>[...a.querySelectorAll('a[href]')].some(l=>l.href.includes('/status/'+post)))||null;
   }
-  if(source==='facebook')scope=[...document.querySelectorAll('[role="dialog"]')].find(d=>d.querySelector('h1'))||null;
+  if(source==='facebook') {
+    // The Messenger panel is also a dialog with an h1; never read a container that holds chat threads.
+    const chat=el=>el.querySelector('a[href*="/messages/"]')||/^(obrolan|chats|messenger)$/i.test(el.querySelector('h1').innerText.trim());
+    scope=[...document.querySelectorAll('[role="dialog"],[role="main"]')].find(d=>d.querySelector('h1')&&!chat(d))||null;
+  }
   let title=scope?.querySelector('h1')?.innerText||meta('title'),text=meta('description'),address='';
   let imageScope=null;
   if(source==='x') {text=scope?.querySelector('[data-testid="tweetText"]')?.innerText||text;imageScope=scope?.querySelector('[data-testid="tweetPhoto"]');}
